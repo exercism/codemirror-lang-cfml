@@ -2,8 +2,8 @@
 
 ![NPM Version](https://img.shields.io/npm/v/@exercism/codemirror-lang-cfml)
 
-This repo contains the grammar for the CFML language.
-The repo comes with a tiny grammar that shows some basic grammar that you can tweak for your purposes.
+This package gives the [CodeMirror 6](https://codemirror.net/) editor a [Lezer](https://lezer.codemirror.net/) grammar for CFScript, the script syntax of [CFML](https://cfdocs.org/) (Adobe ColdFusion and Lucee), with highlighting, indentation, folding and completion.
+Exercism uses it in the editor for its CFML track.
 
 ⚠️ To ensure that the package can be integrated on the Exercism website, don't change the packages' versions:
 
@@ -19,39 +19,55 @@ The repo comes with a tiny grammar that shows some basic grammar that you can tw
 - Yarn: `yarn add @exercism/codemirror-lang-cfml`
 - Bun: `bun add @exercism/codemirror-lang-cfml`
 
+## Usage
+
+```ts
+import { EditorView, basicSetup } from "codemirror";
+import { cfml } from "@exercism/codemirror-lang-cfml";
+
+new EditorView({
+  doc: "component {\n\tfunction hello() {\n\t\treturn 'Hello, World!';\n\t}\n}",
+  extensions: [basicSetup, cfml()],
+  parent: document.body,
+});
+```
+
+`cfml()` includes the completion. The package also exports `cfmlLanguage`, the two completion sources (`localCompletionSource` and `cfmlCompletion`) and the `snippets`.
+
+## What it covers
+
+The grammar reads `.cfc` components and plain CFScript:
+
+- `component` and `interface` declarations with attributes, as in `component extends="Base" accessors=true { }`.
+- `property` declarations, in both the `property name="x" type="string";` and `property string x;` forms.
+- functions with access modifiers, return types, `required` and typed arguments, defaults and attributes, as in `public numeric function add(required numeric a, b = 1) output=false { }`.
+- closures (`function(x) { }`) and arrow functions (`(x) => x * 2`, `x => x`).
+- `var`, `if`, `else if`, Lucee's `elseif`, `for`, `for (x in y)`, `while`, `do`, `switch`, `try`, `catch`, `finally`, `throw` and `rethrow`.
+- tags written as script, as in `cfloop(index="i" from="1" to="#n#") { }`, `lock name="x" { }`, `include "page.cfm";` and `abort;`.
+- operators, including the word operators `EQ`, `NEQ`, `GT`, `LT`, `GTE`, `LTE`, `IS`, `CONTAINS`, `MOD`, `AND`, `OR`, `NOT`, `XOR`, `EQV` and `IMP`, `&` for joining strings, and the `?:` Elvis operator.
+- strings with `#expression#` interpolation, and `""`, `''` and `##` escapes.
+- structs (`{a: 1, "b" = 2}`), ordered structs (`["a": 1]`, `[:]`), arrays, `new`, and member functions such as `name.len()`.
+
+Keywords are case-insensitive, so `FUNCTION`, `Function` and `function` all work.
+Semicolons are optional at the end of a line, as Lucee allows.
+The line break rule comes from `@lezer/javascript` (MIT licence, by Marijn Haverbeke and others), adapted in `src/tokens.js`.
+
+The completion offers:
+
+- keywords, CFML's built-in functions (such as `arrayLen`, `listToArray` and `structKeyExists`) and the scopes (`arguments`, `variables`, `local` and the others).
+- snippets for `component`, `function`, `public` and `private` functions, closures, `if`, `if`/`else`, `for`, `for in`, `while`, `do`, `switch`, `try`/`catch`, `var`, `property` and `throw`. The statement snippets appear only where a statement can start.
+- types for return types and arguments, such as `numeric`, `string` and `struct`.
+- the names declared in the file, each only where it is in scope. Inside a function that means its arguments, and the `var` and `local.` names, loop variables and caught errors declared before the cursor. Everywhere in the component, it means the functions, the properties, and the variables set outside a function's own scope (`total = 0`, `variables.total = 0` or `this.total = 0`).
+- after `arguments.`, `local.`, `variables.` or `this.`, the names that scope holds.
+- after any other dot, CFML's member functions, such as `len`, `each`, `map` and `keyExists`.
+
+It offers nothing inside strings (outside `#...#`) and comments, or while you type a new name.
+
+The grammar doesn't read tag-based CFML (`<cfset>`, `<cfoutput>`), so `.cfm` pages written in tags will show errors.
+
 ## Prerequisites
 
 - [Bun](https://bun.sh/)
-
-## Resources
-
-- [CodeMirror](https://codemirror.net/docs/)
-- [Lezer](https://lezer.codemirror.net/docs/guide/)
-  - [Writing a Grammar](https://lezer.codemirror.net/docs/guide/#writing-a-grammar)
-  - [Examples](https://lezer.codemirror.net/examples/)
-  - [Existing grammar files](https://github.com/search?q=org%3Alezer-parser+path%3A%2F.grammar%24%2F&type=code)
-
-## Structure
-
-The repo's source files are defined in [TypeScript](https://www.typescriptlang.org/).
-
-The repo is structured as follows:
-
-```text
-.
-├── src
-│   ├── index.ts (the main plugin)
-│   ├── syntax.grammar (the Lezer grammar)
-│   └── syntax.grammar.d.ts (the grammar typings)
-├── test
-│   ├── cases (test cases)
-│   │   └ *.txt (test case)
-│   └── grammar.test.ts (test file)
-├── index.html (dev server file)
-├── rollup.config.js (bundling config)
-├── tsconfig.json (typescript confif)
-└── vite.config.js (vite dev server config)
-```
 
 ## Setup
 
@@ -61,15 +77,35 @@ Run `bun install` to install all dependencies.
 
 To help with development, run `bun run dev`.
 This will start a [Vite](https://vite.dev/) dev server (usually at http://localhost:5173/) that renders the `index.html` file.
-The `#editor` element gets populated with some sample source code of your choosing and then it will get transformed by the grammar defined in `src/syntax.grammar`.
+The `#editor` element shows some sample CFML code, highlighted by the grammar in `src/syntax.grammar`.
 Any changes to the grammar will auto-refresh the dev server's rendered contents.
+
+## Structure
+
+```text
+.
+├── src
+│   ├── index.ts (the language, with its indentation and folding)
+│   ├── syntax.grammar (the Lezer grammar)
+│   ├── tokens.js (the case-insensitive keywords and the line break rule)
+│   ├── highlight.js (the highlighting)
+│   ├── complete.ts (the completion)
+│   └── builtins.ts (the names of the built-in functions, member functions and types)
+├── test
+│   ├── cases (grammar test cases)
+│   ├── grammar.test.ts (runs the grammar test cases)
+│   ├── complete.test.ts (completion tests)
+│   ├── editor.test.ts (indentation and folding tests)
+│   └── lezer-plugin.ts (builds the grammar for the tests)
+├── index.html (dev server file)
+├── rollup.config.js (bundling config)
+├── tsconfig.json (typescript config)
+└── vite.config.js (vite dev server config)
+```
 
 ## Testing
 
-The `test/cases` directory contains the tests files.
-Run `bun test` to run these tests.
-
-Note: test (case) files should be relatively small and focus on a single aspect of a grammar.
+Run `bun test` to run the tests.
 
 ## Publishing
 

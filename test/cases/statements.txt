@@ -1,0 +1,185 @@
+# Statements without semicolons
+
+var a = 1
+b = a + 2
+return b
+
+==>
+
+Script(VariableDeclaration(var,VariableDefinition,Number),ExpressionStatement(AssignmentExpression(VariableName,UpdateOp,BinaryExpression(VariableName,ArithOp,Number))),ReturnStatement(return,VariableName))
+
+==>
+
+Script(VariableDeclaration(var,VariableDefinition,Number),ExpressionStatement(AssignmentExpression(VariableName,UpdateOp,BinaryExpression(VariableName,ArithOp,Number))),ReturnStatement(return,BinaryExpression(BinaryExpression(VariableName,CompareOp,⚠),CompareOp,CallExpression(VariableName,ArgList("(",CallExpression(VariableName,ArgList("(",⚠(var))),",",VariableName,",",VariableName,")"))),⚠(",")),ExpressionStatement(CallExpression(VariableName,ArgList("(",CallExpression(VariableName,ArgList("(",VariableName,",",VariableName,",",CallExpression(VariableName,ArgList("(",VariableName,",",VariableName,",",VariableName,")")),")")),")")),⚠(",")),ExpressionStatement(CallExpression(VariableName,ArgList("(",NewExpression(⚠,ComponentPath,⚠),",",VariableName,")")),⚠(")")))
+
+# If, else if and else
+
+if (a EQ 1) {
+  x()
+} else if (a == 2) {
+  y()
+} else {
+  z()
+}
+
+==>
+
+Script(IfStatement(if,ParenthesizedExpression("(",BinaryExpression(VariableName,WordOp,Number),")"),Block("{",ExpressionStatement(CallExpression(VariableName,ArgList("(",")"))),"}"),else,IfStatement(if,ParenthesizedExpression("(",BinaryExpression(VariableName,CompareOp,Number),")"),Block("{",ExpressionStatement(CallExpression(VariableName,ArgList("(",")"))),"}"),else,Block("{",ExpressionStatement(CallExpression(VariableName,ArgList("(",")"))),"}"))))
+
+==>
+
+Script(IfStatement(if,ParenthesizedExpression("(",BinaryExpression(VariableName,WordOp,Number),")"),Block("{",ExpressionStatement(CallExpression(VariableName,ArgList("(",")"))),"}"),else,IfStatement(if,ParenthesizedExpression("(",BinaryExpression(VariableName,CompareOp,Number),")"),Block("{",ExpressionStatement(CallExpression(VariableName,ArgList("(",")"))),"}"),else,Block("{",ExpressionStatement(CallExpression(VariableName,ArgList("(",")"))),"}"))),ExpressionStatement(BinaryExpression(BinaryExpression(VariableName(⚠),CompareOp,⚠),CompareOp,CallExpression(VariableName,ArgList("(",CallExpression(VariableName,ArgList("(",⚠(if))),",",CallExpression(VariableName,ArgList("(",String("\"","\""),",",CallExpression(VariableName,ArgList("(",VariableName,",",VariableName,",",VariableName,")")),",",String("\"","\""),")")),",",CallExpression(VariableName,ArgList("(",String("\"","\""),",",CallExpression(VariableName,ArgList("(",CallExpression(VariableName,ArgList("(",VariableName,",",CallExpression(VariableName,ArgList("(",String("\"","\""),",",String("\"","\""),")")),")")),")")),",",String("\"","\""),")")),",",⚠(else),",",CallExpression(VariableName,ArgList("(",⚠(if))),",",CallExpression(VariableName,ArgList("(",String("\"","\""),",",CallExpression(VariableName,ArgList("(",VariableName,",",VariableName,",",VariableName,")")),",",String("\"","\""),")")),",",CallExpression(VariableName,ArgList("(",String("\"","\""),",",CallExpression(VariableName,ArgList("(",CallExpression(VariableName,ArgList("(",VariableName,",",CallExpression(VariableName,ArgList("(",String("\"","\""),",",String("\"","\""),")")),")")),")")),",",String("\"","\""),")")),",",⚠(else),",",CallExpression(VariableName,ArgList("(",String("\"","\""),",",CallExpression(VariableName,ArgList("(",CallExpression(VariableName,ArgList("(",VariableName,",",CallExpression(VariableName,ArgList("(",String("\"","\""),",",String("\"","\""),")")),")")),")")),",",String("\"","\""),")")),")"))),⚠(")"),⚠(")")))
+
+# elseif
+
+if (a) { x() } elseif (b) { y() } else { z() }
+
+==>
+
+Script(IfStatement(if,ParenthesizedExpression("(",VariableName,")"),Block("{",ExpressionStatement(CallExpression(VariableName,ArgList("(",")"))),"}"),elseif,ParenthesizedExpression("(",VariableName,")"),Block("{",ExpressionStatement(CallExpression(VariableName,ArgList("(",")"))),"}"),else,Block("{",ExpressionStatement(CallExpression(VariableName,ArgList("(",")"))),"}")))
+
+==>
+
+Script(IfStatement(if,ParenthesizedExpression("(",VariableName,")"),Block("{",ExpressionStatement(CallExpression(VariableName,ArgList("(",")"))),"}"),elseif,ParenthesizedExpression("(",VariableName,")"),Block("{",ExpressionStatement(CallExpression(VariableName,ArgList("(",")"))),"}"),else,Block("{",ExpressionStatement(CallExpression(VariableName,ArgList("(",")"))),"}")),ExpressionStatement(BinaryExpression(BinaryExpression(VariableName(⚠),CompareOp,⚠),CompareOp,CallExpression(VariableName,ArgList("(",CallExpression(VariableName,ArgList("(",⚠(if))),",",CallExpression(VariableName,ArgList("(",String("\"","\""),",",VariableName,",",String("\"","\""),")")),",",CallExpression(VariableName,ArgList("(",String("\"","\""),",",CallExpression(VariableName,ArgList("(",CallExpression(VariableName,ArgList("(",VariableName,",",CallExpression(VariableName,ArgList("(",String("\"","\""),",",String("\"","\""),")")),")")),")")),",",String("\"","\""),")")),",",⚠(elseif),",",CallExpression(VariableName,ArgList("(",String("\"","\""),",",VariableName,",",String("\"","\""),")")),",",CallExpression(VariableName,ArgList("(",String("\"","\""),",",CallExpression(VariableName,ArgList("(",CallExpression(VariableName,ArgList("(",VariableName,",",CallExpression(VariableName,ArgList("(",String("\"","\""),",",String("\"","\""),")")),")")),")")),",",String("\"","\""),")")),",",⚠(else),",",CallExpression(VariableName,ArgList("(",String("\"","\""),",",CallExpression(VariableName,ArgList("(",CallExpression(VariableName,ArgList("(",VariableName,",",CallExpression(VariableName,ArgList("(",String("\"","\""),",",String("\"","\""),")")),")")),")")),",",String("\"","\""),")")),")"))),⚠(")")))
+
+# A for loop
+
+for (var i = 1; i <= arrayLen(xs); i++) {
+  total += xs[i];
+}
+
+==>
+
+Script(ForStatement(for,ForSpec("(",var,VariableDefinition,Number,";",BinaryExpression(VariableName,CompareOp,CallExpression(VariableName,ArgList("(",VariableName,")"))),";",PostfixExpression(VariableName,UpdateOp),")"),Block("{",ExpressionStatement(AssignmentExpression(VariableName,UpdateOp,MemberExpression(VariableName,"[",VariableName,"]")),";"),"}")))
+
+==>
+
+Script(ForStatement(for,ForSpec("(",var,VariableDefinition,Number,";",BinaryExpression(VariableName,CompareOp,CallExpression(VariableName,ArgList("(",VariableName,")"))),";",PostfixExpression(VariableName,UpdateOp),")"),Block("{",ExpressionStatement(AssignmentExpression(VariableName,UpdateOp,MemberExpression(VariableName,"[",VariableName,"]")),";"),"}")),ExpressionStatement(BinaryExpression(BinaryExpression(VariableName(⚠),CompareOp,⚠),CompareOp,CallExpression(VariableName,ArgList("(",CallExpression(VariableName,ArgList("(",⚠(for))),",",CallExpression(VariableName,ArgList("(",String("\"","\""),",",⚠(var),",",VariableName,",",VariableName,",",String("\"","\""),",",CallExpression(VariableName,ArgList("(",VariableName,",",VariableName,",",CallExpression(VariableName,ArgList("(",VariableName,",",CallExpression(VariableName,ArgList("(",String("\"","\""),",",VariableName,",",String("\"","\""),")")),")")),")")),",",String("\"","\""),",",CallExpression(VariableName,ArgList("(",VariableName,",",VariableName,")")),",",String("\"","\""),")")),",",CallExpression(VariableName,ArgList("(",String("\"","\""),",",CallExpression(VariableName,ArgList("(",CallExpression(VariableName,ArgList("(",VariableName,",",VariableName,",",CallExpression(VariableName,ArgList("(",VariableName,",",String("\"","\""),",",VariableName,",",String("\"","\""),")")),")")),",",String("\"","\""),")")),",",String("\"","\""),")")),")"))),⚠(")")))
+
+# A for in loop
+
+for (var item in items) {}
+for (key in struct) {}
+for (local.x in xs) {}
+
+==>
+
+Script(ForStatement(for,ForInSpec("(",var,VariableDefinition,in,VariableName,")"),Block("{","}")),ForStatement(for,ForInSpec("(",VariableDefinition,in,VariableName,")"),Block("{","}")),ForStatement(for,ForInSpec("(",MemberExpression(VariableName,".",PropertyName),in,VariableName,")"),Block("{","}")))
+
+==>
+
+Script(ForStatement(for,ForInSpec("(",var,VariableDefinition,in,VariableName,")"),Block("{","}")),ForStatement(for,ForInSpec("(",VariableDefinition,in,VariableName,")"),Block("{","}")),ForStatement(for,ForInSpec("(",MemberExpression(VariableName,".",PropertyName),in,VariableName,")"),Block("{","}")),ExpressionStatement(BinaryExpression(BinaryExpression(VariableName(⚠),CompareOp,⚠),CompareOp,CallExpression(VariableName,ArgList("(",CallExpression(VariableName,ArgList("(",⚠(for))),",",CallExpression(VariableName,ArgList("(",String("\"","\""),",",⚠(var),",",VariableName,",",⚠(in),",",VariableName,",",String("\"","\""),")")),",",CallExpression(VariableName,ArgList("(",String("\"","\""),",",String("\"","\""),")")),")"))),⚠(",")),ExpressionStatement(CallExpression(VariableName,ArgList("(",NewExpression(⚠,ComponentPath,⚠),",",CallExpression(VariableName,ArgList("(",String("\"","\""),",",VariableName,",",⚠(in),",",VariableName,",",String("\"","\""),")")),",",CallExpression(VariableName,ArgList("(",String("\"","\""),",",String("\"","\""),")")),")")),⚠(",")),ExpressionStatement(CallExpression(VariableName,ArgList("(",NewExpression(⚠,ComponentPath,⚠),",",CallExpression(VariableName,ArgList("(",String("\"","\""),",",CallExpression(VariableName,ArgList("(",VariableName,",",String("\"","\""),",",VariableName,")")),",",⚠(in),",",VariableName,",",String("\"","\""),")")),",",CallExpression(VariableName,ArgList("(",String("\"","\""),",",String("\"","\""),")")),")")),⚠(")")))
+
+# While and do while
+
+while (n != 1) { n-- }
+do { n++ } while (n < 10);
+
+==>
+
+Script(WhileStatement(while,ParenthesizedExpression("(",BinaryExpression(VariableName,CompareOp,Number),")"),Block("{",ExpressionStatement(PostfixExpression(VariableName,UpdateOp)),"}")),DoStatement(do,Block("{",ExpressionStatement(PostfixExpression(VariableName,UpdateOp)),"}"),while,ParenthesizedExpression("(",BinaryExpression(VariableName,CompareOp,Number),")"),";"))
+
+==>
+
+Script(WhileStatement(while,ParenthesizedExpression("(",BinaryExpression(VariableName,CompareOp,Number),")"),Block("{",ExpressionStatement(PostfixExpression(VariableName,UpdateOp)),"}")),DoStatement(do,Block("{",ExpressionStatement(PostfixExpression(VariableName,UpdateOp)),"}"),while,ParenthesizedExpression("(",BinaryExpression(VariableName,CompareOp,Number),")"),";"),ExpressionStatement(BinaryExpression(BinaryExpression(VariableName(⚠),CompareOp,⚠),CompareOp,CallExpression(VariableName,ArgList("(",CallExpression(VariableName,ArgList("(",⚠(while))),",",CallExpression(VariableName,ArgList("(",String("\"","\""),",",CallExpression(VariableName,ArgList("(",VariableName,",",VariableName,",",VariableName,")")),",",String("\"","\""),")")),",",CallExpression(VariableName,ArgList("(",String("\"","\""),",",CallExpression(VariableName,ArgList("(",CallExpression(VariableName,ArgList("(",VariableName,",",VariableName,")")),")")),",",String("\"","\""),")")),")"))),⚠(",")),ExpressionStatement(CallExpression(VariableName,ArgList("(",NewExpression(⚠,ComponentPath,⚠),",",CallExpression(VariableName,ArgList("(",String("\"","\""),",",CallExpression(VariableName,ArgList("(",CallExpression(VariableName,ArgList("(",VariableName,",",VariableName,")")),")")),",",String("\"","\""),")")),",",⚠(while),",",CallExpression(VariableName,ArgList("(",String("\"","\""),",",CallExpression(VariableName,ArgList("(",VariableName,",",VariableName,",",VariableName,")")),",",String("\"","\""),")")),",",String("\"","\""),")")),⚠(")")))
+
+# Switch
+
+switch (lCase(planet)) {
+  case "mercury":
+    return 0.24;
+  default:
+    throw("unknown");
+}
+
+==>
+
+Script(SwitchStatement(switch,ParenthesizedExpression("(",CallExpression(VariableName,ArgList("(",VariableName,")")),")"),SwitchBody("{",CaseLabel(case,String("\"","\""),":"),ReturnStatement(return,Number,";"),DefaultLabel(default,":"),ThrowStatement(throw,ArgList("(",String("\"","\""),")"),";"),"}")))
+
+==>
+
+Script(SwitchStatement(switch,ParenthesizedExpression("(",CallExpression(VariableName,ArgList("(",VariableName,")")),")"),SwitchBody("{",CaseLabel(case,String("\"","\""),":"),ReturnStatement(return,Number,";"),DefaultLabel(default,":"),ThrowStatement(throw,ArgList("(",String("\"","\""),")"),";"),"}")),ExpressionStatement(CallExpression(BinaryExpression(BinaryExpression(VariableName(⚠),CompareOp,⚠),CompareOp,CallExpression(VariableName,ArgList("(",CallExpression(VariableName,ArgList("(",⚠(switch))),",",CallExpression(VariableName,ArgList("(",String("\"","\""),",",CallExpression(VariableName,ArgList("(",VariableName,",",CallExpression(VariableName,ArgList("(",String("\"","\""),",",VariableName,",",String("\"","\""),")")),")")),",",String("\"","\""),")")),",",CallExpression(VariableName,ArgList("(",String("\"","\""),",",CallExpression(VariableName,ArgList("(",VariableName,",",CallExpression(VariableName,ArgList("(",BinaryExpression(String("\"",Escape,"\""),ArithOp,String("\"","\"")),")")),",",String("\"","\""),")")),",",CallExpression(VariableName,ArgList("(",⚠(return))),",",VariableName,",",String("\"","\""),")")),",",CallExpression(VariableName,ArgList("(",VariableName,",",String("\"","\""),")")),",",CallExpression(VariableName,ArgList("(",⚠(throw))),",",CallExpression(VariableName,ArgList("(",String("\"","\""),",",CallExpression(VariableName,ArgList("(",BinaryExpression(String("\"",Escape,"\""),ArithOp,String("\"","\"")),")")),",",String("\"","\""),")")),",",String("\"","\""),")"))),⚠(","),ArgList(⚠,String("\"","\""),")")),⚠(")"),⚠(")")))
+
+# Try, catch and finally
+
+try {
+  risky();
+} catch (any e) {
+  rethrow;
+} catch ("my.error" var e) {
+} finally {
+  done();
+}
+
+==>
+
+Script(TryStatement(try,Block("{",ExpressionStatement(CallExpression(VariableName,ArgList("(",")")),";"),"}"),CatchClause(catch,"(",TypeName,VariableDefinition,")",Block("{",RethrowStatement(rethrow,";"),"}")),CatchClause(catch,"(",String("\"","\""),var,VariableDefinition,")",Block("{","}")),FinallyClause(finally,Block("{",ExpressionStatement(CallExpression(VariableName,ArgList("(",")")),";"),"}"))))
+
+==>
+
+Script(TryStatement(try,Block("{",ExpressionStatement(CallExpression(VariableName,ArgList("(",")")),";"),"}"),CatchClause(catch,"(",TypeName,VariableDefinition,")",Block("{",RethrowStatement(rethrow,";"),"}")),CatchClause(catch,"(",String("\"","\""),var,VariableDefinition,")",Block("{","}")),FinallyClause(finally,Block("{",ExpressionStatement(CallExpression(VariableName,ArgList("(",")")),";"),"}"))),ExpressionStatement(BinaryExpression(BinaryExpression(VariableName(⚠),CompareOp,⚠),CompareOp,CallExpression(VariableName,ArgList("(",CallExpression(VariableName,ArgList("(",⚠(try))),",",CallExpression(VariableName,ArgList("(",String("\"","\""),",",CallExpression(VariableName,ArgList("(",CallExpression(VariableName,ArgList("(",VariableName,",",CallExpression(VariableName,ArgList("(",String("\"","\""),",",String("\"","\""),")")),")")),",",String("\"","\""),")")),",",String("\"","\""),")")),",",CallExpression(VariableName,ArgList("(",⚠(catch))),",",String("\"","\""),",",VariableName,",",VariableName,",",String("\"","\""),",",CallExpression(VariableName,ArgList("(",String("\"","\""),",",CallExpression(VariableName,ArgList("(",⚠(rethrow))),",",String("\"","\""),")")),",",String("\"","\""),")"))),⚠(")"),⚠(",")),ExpressionStatement(CallExpression(VariableName,ArgList("(",⚠(catch),⚠(","),String("\"","\""),",",CallExpression(VariableName,ArgList("(",BinaryExpression(String("\"",Escape,"\""),ArithOp,String("\"","\"")),")")),",",⚠(var),",",VariableName,",",String("\"","\""),",",CallExpression(VariableName,ArgList("(",String("\"","\""),",",String("\"","\""),")")),")")),⚠(",")),ExpressionStatement(CallExpression(VariableName,ArgList("(",NewExpression(⚠,ComponentPath,⚠),",",CallExpression(VariableName,ArgList("(",String("\"","\""),",",CallExpression(VariableName,ArgList("(",CallExpression(VariableName,ArgList("(",VariableName,",",CallExpression(VariableName,ArgList("(",String("\"","\""),",",String("\"","\""),")")),")")),",",String("\"","\""),")")),",",String("\"","\""),")")),")")),⚠(")"),⚠(")")))
+
+# Throw
+
+throw(message="Only positive integers are allowed", type="ValueError");
+throw "oops";
+
+==>
+
+Script(ThrowStatement(throw,ArgList("(",AssignmentExpression(VariableName,UpdateOp,String("\"","\"")),",",AssignmentExpression(VariableName,UpdateOp,String("\"","\"")),")"),";"),ThrowStatement(throw,String("\"","\""),";"))
+
+==>
+
+Script(ThrowStatement(throw,ArgList("(",AssignmentExpression(VariableName,UpdateOp,String("\"","\"")),",",AssignmentExpression(VariableName,UpdateOp,String("\"","\"")),")"),";"),ThrowStatement(throw,String("\"","\""),";"),ExpressionStatement(BinaryExpression(BinaryExpression(VariableName(⚠),CompareOp,⚠),CompareOp,CallExpression(VariableName,ArgList("(",CallExpression(VariableName,ArgList("(",⚠(throw))),",",CallExpression(VariableName,ArgList("(",String("\"","\""),",",CallExpression(VariableName,ArgList("(",VariableName,",",VariableName,",",CallExpression(VariableName,ArgList("(",BinaryExpression(String("\"",Escape,"\""),ArithOp,String("\"","\"")),")")),")")),",",String("\"","\""),",",CallExpression(VariableName,ArgList("(",VariableName,",",VariableName,",",CallExpression(VariableName,ArgList("(",BinaryExpression(String("\"",Escape,"\""),ArithOp,String("\"","\"")),")")),")")),",",String("\"","\""),")")),",",String("\"","\""),")"))),⚠(",")),ExpressionStatement(CallExpression(VariableName,ArgList("(",NewExpression(⚠,ComponentPath,⚠),",",CallExpression(VariableName,ArgList("(",BinaryExpression(String("\"",Escape,"\""),ArithOp,String("\"","\"")),")")),",",String("\"","\""),")")),⚠(")")))
+
+# A script tag with parentheses
+
+cfloop(index="i" from="1" to="#len(strand)#") {
+  writeOutput(i);
+}
+
+==>
+
+Script(ScriptTag(ScriptTagName,"(",TagAttribute(AttributeName,String("\"","\"")),TagAttribute(AttributeName,String("\"","\"")),TagAttribute(AttributeName,String("\"",Interpolation("#",CallExpression(VariableName,ArgList("(",VariableName,")")),"#"),"\"")),")",Block("{",ExpressionStatement(CallExpression(VariableName,ArgList("(",VariableName,")")),";"),"}")))
+
+==>
+
+Script(ScriptTag(ScriptTagName,"(",TagAttribute(AttributeName,String("\"","\"")),TagAttribute(AttributeName,String("\"","\"")),TagAttribute(AttributeName,String("\"",Interpolation("#",CallExpression(VariableName,ArgList("(",VariableName,")")),"#"),"\"")),")",Block("{",ExpressionStatement(CallExpression(VariableName,ArgList("(",VariableName,")")),";"),"}")),ExpressionStatement(BinaryExpression(BinaryExpression(VariableName(⚠),CompareOp,⚠),CompareOp,CallExpression(VariableName,ArgList("(",CallExpression(VariableName,ArgList("(",VariableName,",",String("\"","\""),",",CallExpression(VariableName,ArgList("(",VariableName,",",CallExpression(VariableName,ArgList("(",BinaryExpression(String("\"",Escape,"\""),ArithOp,String("\"","\"")),")")),")")),",",CallExpression(VariableName,ArgList("(",VariableName,",",CallExpression(VariableName,ArgList("(",BinaryExpression(String("\"",Escape,"\""),ArithOp,String("\"","\"")),")")),")")),",",CallExpression(VariableName,ArgList("(",VariableName,",",CallExpression(VariableName,ArgList("(",String("\"",Escape,"\""),⚠,HashExpression("#",BinaryExpression(CallExpression(String("\"","\""),ArgList("(",String("\"","\""),")")),⚠,String("\"","\"")),"#"),⚠("\""),")")),",",String("\"",Escape,"\""),")")),⚠("\""),",",CallExpression(VariableName,ArgList("(",String("\"","\""),",",CallExpression(VariableName,ArgList("(",CallExpression(VariableName,ArgList("(",VariableName,",",CallExpression(VariableName,ArgList("(",String("\"","\""),",",VariableName,",",String("\"","\""),")")),")")),",",String("\"","\""),")")),",",String("\"","\""),")")),")")),")")))))
+
+# Script tags without parentheses
+
+lock name="counter" type="exclusive" timeout=5 {
+  count++;
+}
+abort;
+
+==>
+
+Script(ScriptTag(ScriptTagName,TagAttribute(AttributeName,String("\"","\"")),TagAttribute(AttributeName,String("\"","\"")),TagAttribute(AttributeName,Number),Block("{",ExpressionStatement(PostfixExpression(VariableName,UpdateOp),";"),"}")),ScriptTag(ScriptTagName,";"))
+
+==>
+
+Script(ScriptTag(ScriptTagName,TagAttribute(AttributeName,String("\"","\"")),TagAttribute(AttributeName,String("\"","\"")),TagAttribute(AttributeName,Number),Block("{",ExpressionStatement(PostfixExpression(VariableName,UpdateOp),";"),"}")),ExpressionStatement(VariableName,";"),ExpressionStatement(BinaryExpression(BinaryExpression(VariableName(⚠),CompareOp,⚠),CompareOp,CallExpression(VariableName,ArgList("(",CallExpression(VariableName,ArgList("(",VariableName,",",CallExpression(VariableName,ArgList("(",VariableName,",",CallExpression(VariableName,ArgList("(",BinaryExpression(String("\"",Escape,"\""),ArithOp,String("\"","\"")),")")),")")),",",CallExpression(VariableName,ArgList("(",VariableName,",",CallExpression(VariableName,ArgList("(",BinaryExpression(String("\"",Escape,"\""),ArithOp,String("\"","\"")),")")),")")),",",CallExpression(VariableName,ArgList("(",VariableName,",",VariableName,")")),",",CallExpression(VariableName,ArgList("(",String("\"","\""),",",CallExpression(VariableName,ArgList("(",CallExpression(VariableName,ArgList("(",VariableName,",",VariableName,")")),",",String("\"","\""),")")),",",String("\"","\""),")")),")")),",",CallExpression(VariableName,ArgList("(",VariableName,",",String("\"","\""),")")),")")))))
+
+# A method chain across lines
+
+return input.uCase()
+  .listToArray('')
+  .sort('text')
+
+==>
+
+Script(ReturnStatement(return,CallExpression(MemberExpression(CallExpression(MemberExpression(CallExpression(MemberExpression(VariableName,".",PropertyName),ArgList("(",")")),".",PropertyName),ArgList("(",String("'","'"),")")),".",PropertyName),ArgList("(",String("'","'"),")"))))
+
+==>
+
+Script(ReturnStatement(return,BinaryExpression(BinaryExpression(CallExpression(MemberExpression(CallExpression(MemberExpression(CallExpression(MemberExpression(VariableName,".",PropertyName),ArgList("(",")")),".",PropertyName),ArgList("(",String("'","'"),")")),".",PropertyName),ArgList("(",String("'","'"),")")),CompareOp,⚠),CompareOp,CallExpression(VariableName,ArgList("(",CallExpression(VariableName,ArgList("(",⚠(return))),",",CallExpression(VariableName,ArgList("(",CallExpression(VariableName,ArgList("(",CallExpression(VariableName,ArgList("(",CallExpression(VariableName,ArgList("(",CallExpression(VariableName,ArgList("(",CallExpression(VariableName,ArgList("(",VariableName,",",String("\"","\""),",",VariableName,")")),",",CallExpression(VariableName,ArgList("(",String("\"","\""),",",String("\"","\""),")")),")")),",",String("\"","\""),",",VariableName,")")),",",CallExpression(VariableName,ArgList("(",String("\"","\""),",",CallExpression(VariableName,ArgList("(",String("\"","\""),",",String("\"","\""),")")),",",String("\"","\""),")")),")")),",",String("\"","\""),",",VariableName,")")),",",CallExpression(VariableName,ArgList("(",String("\"","\""),",",CallExpression(VariableName,ArgList("(",String("\"","\""),",",String("\"","\""),")")),",",String("\"","\""),")")),")")),")"))),⚠(")")))
+
+# A script tag with a string
+
+include "header.cfm";
+param name="url.page" default=1;
+
+==>
+
+Script(ScriptTag(ScriptTagName,String("\"","\""),";"),ScriptTag(ScriptTagName,TagAttribute(AttributeName,String("\"","\"")),TagAttribute(AttributeName,Number),";"))

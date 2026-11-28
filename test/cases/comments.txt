@@ -1,0 +1,11 @@
+# Line and block comments
+
+// a comment
+/**
+ * A doc comment
+ */
+x = 1; /* inline */ y = 2;
+
+==>
+
+Script(LineComment,BlockComment,ExpressionStatement(AssignmentExpression(VariableName,UpdateOp,Number),";"),BlockComment,ExpressionStatement(AssignmentExpression(VariableName,UpdateOp,Number),";"))

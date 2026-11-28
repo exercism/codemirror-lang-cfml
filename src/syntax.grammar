@@ -1,30 +1,314 @@
-@top Program { expression* }
+// A Lezer grammar for CFScript, the script syntax of CFML (Adobe ColdFusion
+// and Lucee). It reads component files such as `component { function f() {} }`
+// and plain script. Tag-based CFML (`<cfset>`) isn't covered.
 
-@skip { LineComment | whitespace }
-
-expression {
-  literal
+@precedence {
+  else @right,
+  member,
+  call,
+  postfix,
+  prefix,
+  exp @right,
+  times @left,
+  plus @left,
+  concat @left,
+  rel @left,
+  not,
+  and @left,
+  or @left,
+  ternary @right,
+  assign @right,
+  statement @cut
 }
 
-literal {
+@top Script { (ComponentDeclaration | InterfaceDeclaration | statement)* }
+
+@skip { spaces | newline | LineComment | BlockComment }
+
+@context trackNewline from "./tokens.js"
+
+ComponentDeclaration {
+  Modifier* component ComponentAttribute* ComponentBody
+}
+
+InterfaceDeclaration {
+  interface ComponentAttribute* ComponentBody
+}
+
+ComponentAttribute { AttributeName ("=" attributeValue)? }
+
+ComponentBody { !statement "{" statement* "}" }
+
+statement[@isGroup=Statement] {
+  FunctionDeclaration |
+  PropertyDeclaration |
+  VariableDeclaration |
+  IfStatement { if ParenthesizedExpression statement elseClause? } |
+  ForStatement { for (ForSpec | ForInSpec) statement } |
+  WhileStatement { while ParenthesizedExpression statement } |
+  DoStatement { do statement while ParenthesizedExpression semi } |
+  SwitchStatement { switch ParenthesizedExpression SwitchBody { "{" switchItem* "}" } } |
+  TryStatement {
+    try Block
+    CatchClause*
+    FinallyClause { finally Block }?
+  } |
+  ReturnStatement { return expression? semi } |
+  ThrowStatement { throw (ArgList | String | VariableName | NewExpression)? semi } |
+  RethrowStatement { rethrow semi } |
+  BreakStatement { break semi } |
+  ContinueStatement { continue semi } |
+  ImportStatement { import (String | ImportPath { word ("." (word | "*"))* }) semi } |
+  ScriptTag |
+  Block |
+  ExpressionStatement { expression semi } |
+  ";"
+}
+
+Block { !statement "{" statement* "}" }
+
+// Lucee also accepts `elseif` for `else if`.
+elseClause {
+  !else else statement |
+  !else elseif ParenthesizedExpression statement elseClause?
+}
+
+switchItem {
+  CaseLabel { case expression ":" } |
+  DefaultLabel { default ":" } |
+  statement
+}
+
+// `catch (any e)`, `catch (e)`, or Lucee's `catch ("my.error" var e)`.
+CatchClause { catch "(" (TypeName | String)? var? VariableDefinition ")" Block }
+
+ForSpec {
+  "(" (var VariableDefinition ("=" expression)? | expression)? ";" expression? ";" expression? ")"
+}
+
+ForInSpec {
+  "(" (var VariableDefinition | VariableDefinition | MemberExpression) in expression ")"
+}
+
+VariableDeclaration {
+  Modifier* var VariableDefinition ("=" expression)? semi
+}
+
+// `public numeric function total(required array items) output=false { ... }`
+FunctionDeclaration {
+  Modifier* returnType? function functionName ParamList FunctionAttribute* (Block | semi)
+}
+
+FunctionAttribute { AttributeName ("=" attributeValue)? }
+
+ParamList { "(" commaSep<Parameter> ")" }
+
+Parameter { required? TypeName? VariableDefinition ("=" expression)? }
+
+arrowParams[@name=ParamList] { "(" commaSep<arrowParam> ")" }
+
+arrowParam[@name=Parameter] { VariableDefinition ("=" expression)? }
+
+// `property name="total" type="numeric";` or `property numeric total;`
+PropertyDeclaration { property TagAttribute* semi }
+
+// Tags written in script, as in `cfloop(index="i" from="1" to="#n#") { }`,
+// `lock name="x" timeout=5 { }`, `include "page.cfm";` or `abort;`.
+ScriptTag {
+  ScriptTagName (String | TagAttribute* | "(" (TagAttribute ","?)* ")") (Block | semi)
+}
+
+TagAttribute { AttributeName ("=" attributeValue)? }
+
+// Attributes follow each other without commas, so a value can't be a
+// longer expression such as `a eq b`. Wrap one in `#...#` instead.
+attributeValue {
+  String | Number | BooleanLiteral | HashExpression | ArrayExpression | StructExpression |
+  VariableName | AttributeMember { VariableName ("." PropertyName)+ }
+}
+
+expression[@isGroup=Expression] {
+  Number |
+  String |
   BooleanLiteral |
-  IntegerLiteral |  
-  FloatingPointLiteral
+  null |
+  VariableName |
+  HashExpression |
+  ParenthesizedExpression |
+  ArrayExpression |
+  OrderedStructExpression |
+  StructExpression |
+  FunctionExpression { function ParamList Block } |
+  ArrowFunction { (arrowParams | VariableDefinition) "=>" (Block | expression) } |
+  NewExpression |
+  MemberExpression |
+  CallExpression { expression !call ArgList } |
+  UnaryExpression { !prefix (LogicOp<"!"> | ArithOp<"+" | "-"> | UpdateOp<"++" | "--">) expression } |
+  NotExpression { not !not expression } |
+  PostfixExpression { expression !postfix UpdateOp<"++" | "--"> } |
+  BinaryExpression |
+  ConditionalExpression { expression !ternary LogicOp<"?"> expression LogicOp<":"> expression } |
+  ElvisExpression { expression !ternary LogicOp<"?:"> expression } |
+  AssignmentExpression {
+    (VariableName | MemberExpression | HashExpression) !assign
+    UpdateOp<"=" | "+=" | "-=" | "*=" | "/=" | "%=" | "&="> expression
+  }
+}
+
+MemberExpression {
+  expression !member (("." | "?.") PropertyName | "[" expression "]")
+}
+
+BinaryExpression {
+  expression !exp ArithOp<"^"> expression |
+  expression !times (ArithOp<"*" | "/" | "\\" | "%"> | mod) expression |
+  expression !plus ArithOp<"+" | "-"> expression |
+  expression !concat ConcatOp { "&" } expression |
+  expression !rel (CompareOp<"==" | "!=" | "===" | "!==" | "<" | ">" | "<=" | ">="> | compareWord) expression |
+  expression !and (LogicOp<"&&"> | and) expression |
+  expression !or (LogicOp<"||"> | or | xor | eqv | imp) expression
+}
+
+compareWord { eq | neq | is | gt | lt | gte | lte | ge | le | contains }
+
+ParenthesizedExpression { "(" expression ")" }
+
+NewExpression { new (ComponentPath | String) ArgList }
+
+ArrayExpression { "[" trailingCommaSep<expression> "]" }
+
+// Lucee and ColdFusion 2016+ write ordered structs as `["a": 1, "b": 2]`,
+// and an empty one as `[:]`.
+OrderedStructExpression { "[" (trailingCommaSep1<orderedProperty> | ":") "]" }
+
+orderedProperty[@name=Property] { String (":" | "=") expression }
+
+StructExpression { "{" trailingCommaSep<Property> "}" }
+
+HashExpression { "#" expression "#" }
+
+ArgList { "(" commaSep<expression> ")" }
+
+Property { (PropertyDefinition | String) (":" | "=") expression }
+
+ComponentPath { word ("." word)* }
+
+@skip {} {
+  String {
+    '"' (doubleContent | doubleEscape | doubleInterpolation)* doubleEnd |
+    "'" (singleContent | singleEscape | singleInterpolation)* singleEnd
+  }
+}
+
+doubleInterpolation[@name=Interpolation] { interpolationStart expression "#" }
+
+singleInterpolation[@name=Interpolation] { singleInterpolationStart expression "#" }
+
+commaSep<content> { (content ("," content)*)? }
+
+trailingCommaSep<content> { (content ("," content)* ","?)? }
+
+trailingCommaSep1<content> { content ("," content)* ","? }
+
+semi { ";" | insertSemi }
+
+BooleanLiteral { true | false }
+
+VariableName { identifier ~arrow }
+
+VariableDefinition { identifier ~arrow }
+
+functionName[@name=VariableDefinition] { word }
+
+TypeName { identifier ("." word)* }
+
+returnType[@name=TypeName] { identifier }
+
+PropertyName { word }
+
+PropertyDefinition { word }
+
+AttributeName { word }
+
+ArithOp<expr> { expr }
+LogicOp<expr> { expr }
+CompareOp<expr> { expr }
+UpdateOp<expr> { expr }
+
+@external specialize {identifier} specializeKeyword from "./tokens.js" {
+  if[@name=if], else[@name=else], elseif[@name=elseif], for[@name=for], while[@name=while], do[@name=do],
+  switch[@name=switch], break[@name=break],
+  continue[@name=continue], return[@name=return], try[@name=try], catch[@name=catch],
+  finally[@name=finally], throw[@name=throw], rethrow[@name=rethrow],
+  function[@name=function], var[@name=var], new[@name=new], import[@name=import],
+  in[@name=in], null[@name=null], true[@name=true], false[@name=false],
+  not[@name=WordOp], and[@name=WordOp], or[@name=WordOp], xor[@name=WordOp],
+  eqv[@name=WordOp], imp[@name=WordOp], mod[@name=WordOp],
+  eq[@name=WordOp], neq[@name=WordOp], is[@name=WordOp], gt[@name=WordOp], lt[@name=WordOp],
+  gte[@name=WordOp], lte[@name=WordOp], ge[@name=WordOp], le[@name=WordOp], contains[@name=WordOp]
+}
+
+@external extend {identifier} extendKeyword from "./tokens.js" {
+  case[@name=case], default[@name=default], component[@name=component], interface[@name=interface], property[@name=property],
+  required[@name=required], Modifier, ScriptTagName
+}
+
+@local tokens {
+  doubleEnd[@name='"'] { '"' }
+  interpolationStart[@name="#"] { "#" }
+  doubleEscape[@name=Escape] { '""' | "##" }
+  @precedence { doubleEscape, doubleEnd, interpolationStart }
+  @else doubleContent
+}
+
+@local tokens {
+  singleEnd[@name="'"] { "'" }
+  singleInterpolationStart[@name="#"] { "#" }
+  singleEscape[@name=Escape] { "''" | "##" }
+  @precedence { singleEscape, singleEnd, singleInterpolationStart }
+  @else singleContent
 }
 
 @tokens {
-  whitespace { @whitespace+ }  
-  digit { @digit }
+  spaces[@export] { $[\u0009 \u000b   -   　﻿]+ }
+  newline[@export] { $[\r\n  ] }
 
-  IntegerLiteral { digit+ }
+  LineComment[isolate] { "//" ![\n]* }
 
-  FloatingPointLiteral { digit+ "." digit+ }
+  BlockComment[isolate] { "/*" blockCommentRest }
+  blockCommentRest { ![*] blockCommentRest | "*" blockCommentAfterStar }
+  blockCommentAfterStar { "/" | "*" blockCommentAfterStar | ![/*] blockCommentRest }
 
-  BooleanLiteral { "true" | "false" }
+  @precedence { BlockComment, LineComment, "/" }
 
-  @precedence { FloatingPointLiteral, IntegerLiteral }
+  identifierChar { @asciiLetter | $[_$\u{a1}-\u{10ffff}] }
 
-  LineComment { "//" ![\n]* }
+  word { identifierChar (identifierChar | @digit)* }
+
+  identifier { word }
+
+  @precedence { spaces, newline, identifier }
+  @precedence { spaces, newline, word }
+
+  Number {
+    (@digit+ ("." @digit*)? | "." @digit+) (("e" | "E") ("+" | "-")? @digit+)?
+  }
+
+  @precedence { Number, "." }
+
+  '"' "'"
+
+  "#"
+
+  "(" ")" "[" "]" "{" "}"
+
+  "." "?." "," ";" ":" "=>"
+
+  "?:"
 }
 
+@external tokens insertSemicolon from "./tokens.js" { insertSemi }
+
 @detectDelim
+
+@external propSource cfmlHighlight from "./highlight.js"

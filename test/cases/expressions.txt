@@ -1,0 +1,86 @@
+# Word operators
+
+x = a MOD 2 EQ 0 AND NOT b OR c CONTAINS "d"
+
+==>
+
+Script(ExpressionStatement(AssignmentExpression(VariableName,UpdateOp,BinaryExpression(BinaryExpression(BinaryExpression(BinaryExpression(VariableName,WordOp,Number),WordOp,Number),WordOp,NotExpression(WordOp,VariableName)),WordOp,BinaryExpression(VariableName,WordOp,String("\"","\""))))))
+
+# Ternary and Elvis operators
+
+x = a ? b : c;
+y = arguments.name ?: "you";
+
+==>
+
+Script(ExpressionStatement(AssignmentExpression(VariableName,UpdateOp,ConditionalExpression(VariableName,LogicOp,VariableName,LogicOp(":"),VariableName)),";"),ExpressionStatement(AssignmentExpression(VariableName,UpdateOp,ElvisExpression(MemberExpression(VariableName,".",PropertyName),LogicOp("?:"),String("\"","\""))),";"))
+
+# Concatenation and compound assignment
+
+s &= "a" & b;
+
+==>
+
+Script(ExpressionStatement(AssignmentExpression(VariableName,UpdateOp,BinaryExpression(String("\"","\""),ConcatOp,VariableName)),";"))
+
+# Strings with interpolation and escapes
+
+s = "One for #arguments.name#, one for me.";
+t = 'It''s ## #x.len()#';
+u = "Say ""hi""";
+
+==>
+
+Script(ExpressionStatement(AssignmentExpression(VariableName,UpdateOp,String("\"",Interpolation("#",MemberExpression(VariableName,".",PropertyName),"#"),"\"")),";"),ExpressionStatement(AssignmentExpression(VariableName,UpdateOp,String("'",Escape,Escape,Interpolation("#",CallExpression(MemberExpression(VariableName,".",PropertyName),ArgList("(",")")),"#"),"'")),";"),ExpressionStatement(AssignmentExpression(VariableName,UpdateOp,String("\"",Escape,Escape,"\"")),";"))
+
+# A hash expression in code
+
+x = #y# + 1;
+
+==>
+
+Script(ExpressionStatement(AssignmentExpression(VariableName,UpdateOp,BinaryExpression(HashExpression("#",VariableName,"#"),ArithOp,Number)),";"))
+
+# Struct literals
+
+s = { a: 1, "b" = 2, c: [1, 2], };
+
+==>
+
+Script(ExpressionStatement(AssignmentExpression(VariableName,UpdateOp,StructExpression("{",Property(PropertyDefinition,":",Number),",",Property(String("\"","\""),Number),",",Property(PropertyDefinition,":",ArrayExpression("[",Number,",",Number,"]")),",","}")),";"))
+
+# Ordered structs
+
+o = ["a": 1, "b" = 2];
+e = [:];
+
+==>
+
+Script(ExpressionStatement(AssignmentExpression(VariableName,UpdateOp,OrderedStructExpression("[",Property(String("\"","\""),":",Number),",",Property(String("\"","\""),Number),"]")),";"),ExpressionStatement(AssignmentExpression(VariableName,UpdateOp,OrderedStructExpression("[",":","]")),";"))
+
+# Closures and arrow functions
+
+xs.map(function(x) { return x * 2; });
+xs.filter((x) => x > 1).reduce((acc, x) => acc + x, 0);
+ys.each(x => writeOutput(x));
+
+==>
+
+Script(ExpressionStatement(CallExpression(MemberExpression(VariableName,".",PropertyName),ArgList("(",FunctionExpression(function,ParamList("(",Parameter(VariableDefinition),")"),Block("{",ReturnStatement(return,BinaryExpression(VariableName,ArithOp,Number),";"),"}")),")")),";"),ExpressionStatement(CallExpression(MemberExpression(CallExpression(MemberExpression(VariableName,".",PropertyName),ArgList("(",ArrowFunction(ParamList("(",Parameter(VariableDefinition),")"),"=>",BinaryExpression(VariableName,CompareOp,Number)),")")),".",PropertyName),ArgList("(",ArrowFunction(ParamList("(",Parameter(VariableDefinition),",",Parameter(VariableDefinition),")"),"=>",BinaryExpression(VariableName,ArithOp,VariableName)),",",Number,")")),";"),ExpressionStatement(CallExpression(MemberExpression(VariableName,".",PropertyName),ArgList("(",ArrowFunction(VariableDefinition,"=>",CallExpression(VariableName,ArgList("(",VariableName,")"))),")")),";"))
+
+# New
+
+o = new Robot(1, 2);
+p = new com.example.Point();
+
+==>
+
+Script(ExpressionStatement(AssignmentExpression(VariableName,UpdateOp,NewExpression(new,ComponentPath,ArgList("(",Number,",",Number,")"))),";"),ExpressionStatement(AssignmentExpression(VariableName,UpdateOp,NewExpression(new,ComponentPath(".","."),ArgList("(",")"))),";"))
+
+# Member functions and scopes
+
+n = arguments.items.len() + variables.count + this.size;
+
+==>
+
+Script(ExpressionStatement(AssignmentExpression(VariableName,UpdateOp,BinaryExpression(BinaryExpression(CallExpression(MemberExpression(MemberExpression(VariableName,".",PropertyName),".",PropertyName),ArgList("(",")")),ArithOp,MemberExpression(VariableName,".",PropertyName)),ArithOp,MemberExpression(VariableName,".",PropertyName))),";"))
