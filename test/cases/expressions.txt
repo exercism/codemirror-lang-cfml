@@ -4,7 +4,7 @@ x = a MOD 2 EQ 0 AND NOT b OR c CONTAINS "d"
 
 ==>
 
-Script(ExpressionStatement(AssignmentExpression(VariableName,UpdateOp,BinaryExpression(BinaryExpression(BinaryExpression(BinaryExpression(VariableName,WordOp,Number),WordOp,Number),WordOp,NotExpression(WordOp,VariableName)),WordOp,BinaryExpression(VariableName,WordOp,String("\"","\""))))))
+Script(ExpressionStatement(AssignmentExpression(VariableName,UpdateOp,BinaryExpression(BinaryExpression(BinaryExpression(BinaryExpression(VariableName,WordOp,Number),WordOp,Number),WordOp,NotExpression(WordOp,VariableName)),WordOp,BinaryExpression(VariableName,WordOp,String(Quote,Quote))))))
 
 # Ternary and Elvis operators
 
@@ -13,7 +13,7 @@ y = arguments.name ?: "you";
 
 ==>
 
-Script(ExpressionStatement(AssignmentExpression(VariableName,UpdateOp,ConditionalExpression(VariableName,LogicOp,VariableName,LogicOp(":"),VariableName)),";"),ExpressionStatement(AssignmentExpression(VariableName,UpdateOp,ElvisExpression(MemberExpression(VariableName,".",PropertyName),LogicOp("?:"),String("\"","\""))),";"))
+Script(ExpressionStatement(AssignmentExpression(VariableName,UpdateOp,ConditionalExpression(VariableName,LogicOp,VariableName,LogicOp(":"),VariableName)),";"),ExpressionStatement(AssignmentExpression(VariableName,UpdateOp,ElvisExpression(MemberExpression(VariableName,".",PropertyName),LogicOp("?:"),String(Quote,Quote))),";"))
 
 # Concatenation and compound assignment
 
@@ -21,7 +21,7 @@ s &= "a" & b;
 
 ==>
 
-Script(ExpressionStatement(AssignmentExpression(VariableName,UpdateOp,BinaryExpression(String("\"","\""),ConcatOp,VariableName)),";"))
+Script(ExpressionStatement(AssignmentExpression(VariableName,UpdateOp,BinaryExpression(String(Quote,Quote),ConcatOp,VariableName)),";"))
 
 # Strings with interpolation and escapes
 
@@ -31,7 +31,7 @@ u = "Say ""hi""";
 
 ==>
 
-Script(ExpressionStatement(AssignmentExpression(VariableName,UpdateOp,String("\"",Interpolation("#",MemberExpression(VariableName,".",PropertyName),"#"),"\"")),";"),ExpressionStatement(AssignmentExpression(VariableName,UpdateOp,String("'",Escape,Escape,Interpolation("#",CallExpression(MemberExpression(VariableName,".",PropertyName),ArgList("(",")")),"#"),"'")),";"),ExpressionStatement(AssignmentExpression(VariableName,UpdateOp,String("\"",Escape,Escape,"\"")),";"))
+Script(ExpressionStatement(AssignmentExpression(VariableName,UpdateOp,String(Quote,Interpolation("#",MemberExpression(VariableName,".",PropertyName),"#"),Quote)),";"),ExpressionStatement(AssignmentExpression(VariableName,UpdateOp,String(Quote,Escape,Escape,Interpolation("#",CallExpression(MemberExpression(VariableName,".",PropertyName),ArgList("(",")")),"#"),Quote)),";"),ExpressionStatement(AssignmentExpression(VariableName,UpdateOp,String(Quote,Escape,Escape,Quote)),";"))
 
 # A hash expression in code
 
@@ -47,7 +47,7 @@ s = { a: 1, "b" = 2, c: [1, 2], };
 
 ==>
 
-Script(ExpressionStatement(AssignmentExpression(VariableName,UpdateOp,StructExpression("{",Property(PropertyDefinition,":",Number),",",Property(String("\"","\""),Number),",",Property(PropertyDefinition,":",ArrayExpression("[",Number,",",Number,"]")),",","}")),";"))
+Script(ExpressionStatement(AssignmentExpression(VariableName,UpdateOp,StructExpression("{",Property(PropertyDefinition,":",Number),",",Property(String(Quote,Quote),Number),",",Property(PropertyDefinition,":",ArrayExpression("[",Number,",",Number,"]")),",","}")),";"))
 
 # Ordered structs
 
@@ -56,7 +56,7 @@ e = [:];
 
 ==>
 
-Script(ExpressionStatement(AssignmentExpression(VariableName,UpdateOp,OrderedStructExpression("[",Property(String("\"","\""),":",Number),",",Property(String("\"","\""),Number),"]")),";"),ExpressionStatement(AssignmentExpression(VariableName,UpdateOp,OrderedStructExpression("[",":","]")),";"))
+Script(ExpressionStatement(AssignmentExpression(VariableName,UpdateOp,OrderedStructExpression("[",Property(String(Quote,Quote),":",Number),",",Property(String(Quote,Quote),Number),"]")),";"),ExpressionStatement(AssignmentExpression(VariableName,UpdateOp,OrderedStructExpression("[",":","]")),";"))
 
 # Closures and arrow functions
 

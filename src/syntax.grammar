@@ -195,8 +195,8 @@ ComponentPath { word ("." word)* }
 
 @skip {} {
   String {
-    '"' (doubleContent | doubleEscape | doubleInterpolation)* doubleEnd |
-    "'" (singleContent | singleEscape | singleInterpolation)* singleEnd
+    doubleStart (doubleContent | doubleEscape | doubleInterpolation)* doubleEnd |
+    singleStart (singleContent | singleEscape | singleInterpolation)* singleEnd
   }
 }
 
@@ -254,7 +254,7 @@ UpdateOp<expr> { expr }
 }
 
 @local tokens {
-  doubleEnd[@name='"'] { '"' }
+  doubleEnd[@name=Quote] { '"' }
   interpolationStart[@name="#"] { "#" }
   doubleEscape[@name=Escape] { '""' | "##" }
   @precedence { doubleEscape, doubleEnd, interpolationStart }
@@ -262,7 +262,7 @@ UpdateOp<expr> { expr }
 }
 
 @local tokens {
-  singleEnd[@name="'"] { "'" }
+  singleEnd[@name=Quote] { "'" }
   singleInterpolationStart[@name="#"] { "#" }
   singleEscape[@name=Escape] { "''" | "##" }
   @precedence { singleEscape, singleEnd, singleInterpolationStart }
@@ -296,7 +296,8 @@ UpdateOp<expr> { expr }
 
   @precedence { Number, "." }
 
-  '"' "'"
+  doubleStart[@name=Quote] { '"' }
+  singleStart[@name=Quote] { "'" }
 
   "#"
 

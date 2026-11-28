@@ -10,7 +10,7 @@ export const cfmlHighlight = styleTags({
   null: t.null,
   BooleanLiteral: t.bool,
   Number: t.number,
-  String: t.string,
+  "String Quote": t.string,
   Escape: t.escape,
   "Interpolation/#": t.special(t.brace),
   "HashExpression/#": t.special(t.brace),

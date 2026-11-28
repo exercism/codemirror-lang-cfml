@@ -15,7 +15,7 @@ component accessors=true extends="Base" {
 
 ==>
 
-Script(ComponentDeclaration(component,ComponentAttribute(AttributeName,BooleanLiteral(true)),ComponentAttribute(AttributeName,String("\"","\"")),ComponentBody("{",PropertyDeclaration(property,TagAttribute(AttributeName,String("\"","\"")),TagAttribute(AttributeName,String("\"","\"")),TagAttribute(AttributeName,Number),";"),PropertyDeclaration(property,TagAttribute(AttributeName),TagAttribute(AttributeName),";"),"}")))
+Script(ComponentDeclaration(component,ComponentAttribute(AttributeName,BooleanLiteral(true)),ComponentAttribute(AttributeName,String(Quote,Quote)),ComponentBody("{",PropertyDeclaration(property,TagAttribute(AttributeName,String(Quote,Quote)),TagAttribute(AttributeName,String(Quote,Quote)),TagAttribute(AttributeName,Number),";"),PropertyDeclaration(property,TagAttribute(AttributeName),TagAttribute(AttributeName),";"),"}")))
 
 # A function with modifiers, a return type, typed arguments and attributes
 
