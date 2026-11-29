@@ -5,7 +5,7 @@
 This package gives the [CodeMirror 6](https://codemirror.net/) editor a [Lezer](https://lezer.codemirror.net/) grammar for CFScript, the script syntax of [CFML](https://cfdocs.org/) (Adobe ColdFusion and Lucee), with highlighting, indentation, folding and completion.
 Exercism uses it in the editor for its CFML track.
 
-⚠️ To ensure that the package can be integrated on the Exercism website, don't change the packages' versions:
+To keep the package working on the Exercism website, don't change the versions of these packages:
 
 ```json
 "@codemirror/language": "^6.10.1",
@@ -50,12 +50,12 @@ The grammar reads `.cfc` components and plain CFScript:
 
 Keywords are case-insensitive, so `FUNCTION`, `Function` and `function` all work.
 Semicolons are optional at the end of a line, as Lucee allows.
-The line break rule comes from `@lezer/javascript` (MIT licence, by Marijn Haverbeke and others), adapted in `src/tokens.js`.
+The rule that lets a line break end a statement is adapted in `src/tokens.js` from `@lezer/javascript` (MIT licence, by Marijn Haverbeke and others).
 
 The completion offers:
 
 - keywords, CFML's built-in functions (such as `arrayLen`, `listToArray` and `structKeyExists`) and the scopes (`arguments`, `variables`, `local` and the others).
-- snippets for `component`, `function`, `public` and `private` functions, closures, `if`, `if`/`else`, `for`, `for in`, `while`, `do`, `switch`, `try`/`catch`, `var`, `property` and `throw`. The statement snippets appear only where a statement can start.
+- snippets for `component`, `function`, `public` and `private` functions, closures, `if`, `if`/`else`, `for`, `for in`, `while`, `do`, `switch`, `try`/`catch`, `var`, `property` and `throw`. The statement snippets appear at the start of a statement.
 - types for return types and arguments, such as `numeric`, `string` and `struct`.
 - the names declared in the file, each only where it is in scope. Inside a function that means its arguments, and the `var` and `local.` names, loop variables and caught errors declared before the cursor. Everywhere in the component, it means the functions, the properties, and the variables set outside a function's own scope (`total = 0`, `variables.total = 0` or `this.total = 0`).
 - after `arguments.`, `local.`, `variables.` or `this.`, the names that scope holds.
@@ -63,7 +63,7 @@ The completion offers:
 
 It offers nothing inside strings (outside `#...#`) and comments, or while you type a new name.
 
-The grammar doesn't read tag-based CFML (`<cfset>`, `<cfoutput>`), so `.cfm` pages written in tags will show errors.
+The grammar reads CFScript only, so `.cfm` pages written in tags (`<cfset>`, `<cfoutput>`) will show errors.
 
 ## Prerequisites
 
