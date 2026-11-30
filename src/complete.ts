@@ -1,9 +1,11 @@
 import { syntaxTree } from "@codemirror/language";
-import { completeFromList, snippetCompletion } from "@codemirror/autocomplete";
+import { snippetCompletion } from "@codemirror/autocomplete";
 import type { Completion, CompletionContext, CompletionResult, CompletionSource } from "@codemirror/autocomplete";
 import type { Text } from "@codemirror/state";
 import type { SyntaxNode, Tree } from "@lezer/common";
 import { builtinFunctions, keywords, memberFunctions, scopes, types } from "./builtins";
+import { completeWords } from "./complete-words";
+import { onlyAtCursor } from "./typed-word";
 
 /// Snippets for the constructs people type most often.
 export const snippets: readonly Completion[] = [
@@ -258,8 +260,9 @@ function namesAt(tree: Tree, doc: Text, pos: number, scope?: string): Names {
   return names;
 }
 
-function toOptions(names: Names): Completion[] {
-  return [...names].map(([label, type]) => ({ label, type, boost: 1 }));
+function toOptions(context: CompletionContext, names: Names): Completion[] {
+  const written = [...names].filter(([label]) => !onlyAtCursor(context, label));
+  return written.map(([label, type]) => ({ label, type, boost: 1 }));
 }
 
 const dontComplete = new Set(["LineComment", "BlockComment", "PropertyDefinition", "AttributeName", "Number"]);
@@ -320,9 +323,9 @@ export const localCompletionSource: CompletionSource = (context: CompletionConte
   if (found.kind == "member") {
     const scope = found.scope;
     if (!scope || !(localScopes.has(scope) || componentScopes.has(scope))) return null;
-    return { from: found.from, options: toOptions(namesAt(tree, doc, context.pos, scope)), validFor: identifier };
+    return { from: found.from, options: toOptions(context, namesAt(tree, doc, context.pos, scope)), validFor: identifier };
   }
-  return { from: found.from, options: toOptions(namesAt(tree, doc, context.pos)), validFor: identifier };
+  return { from: found.from, options: toOptions(context, namesAt(tree, doc, context.pos)), validFor: identifier };
 };
 
 /// Completes keywords, built-in functions, scopes, types and snippets, and
@@ -337,5 +340,5 @@ export const cfmlCompletion: CompletionSource = (context: CompletionContext) => 
   }
   const options = [...keywordOptions, ...functionOptions, ...scopeOptions, ...expressionSnippets];
   if (found.statementStart) options.push(...snippets.filter((s) => !expressionSnippets.includes(s)), ...typeOptions);
-  return completeFromList(options)(context);
+  return completeWords(options)(context);
 };

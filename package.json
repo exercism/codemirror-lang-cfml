@@ -1,6 +1,6 @@
 {
   "name": "@exercism/codemirror-lang-cfml",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "CFML language support for CodeMirror, with completion, as used on Exercism",
   "repository": {
     "type": "git",
